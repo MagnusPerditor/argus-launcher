@@ -73,8 +73,10 @@ app.on('second-instance', (_e, argv, _cwd, data) => {
   if (touch) touchRequested = true;
   if (!win || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
-  win.show(); win.focus();
-  if (touch) win.webContents.send('touch:enter');
+  // Windows won't let a background app take the foreground on its own; a brief always-on-top gets it there
+  win.setAlwaysOnTop(true); win.show(); win.focus(); win.moveTop();
+  setTimeout(() => { if (win && !win.isDestroyed()) win.setAlwaysOnTop(false); }, 600);
+  if (touch) { win.webContents.send('touch:enter'); log('touch request queued for the window'); }
 });
 
 const { Store } = require('./lib/store');
@@ -162,7 +164,7 @@ app.whenReady().then(() => {
   handle('play', req => launcher.play(req));
   handle('clipboard:write', text => { clipboard.writeText(String(text || '')); return true; });
   handle('app:flags', () => ({ touch: touchRequested, exe: process.execPath }));
-  handle('touch:handled', () => { touchRequested = false; return true; });
+  handle('touch:handled', () => { if (touchRequested) log('window switched to touch mode'); touchRequested = false; return true; });
   handle('window:fullscreen', on => { if (win && !win.isDestroyed()) win.setFullScreen(!!on); return win ? win.isFullScreen() : false; });
   handle('log', (...a) => { log('ui:', ...a); return true; });
   handle('open:external', url => { if (/^(https?:\/\/|steam:|com\.epicgames\.launcher:|msxbox:|ms-windows-store:|uplay:|goggalaxy:)/i.test(url)) shell.openExternal(url); return true; });

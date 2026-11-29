@@ -1882,6 +1882,12 @@ async function boot() {
   ui.exePath = flags.exe || '';
   if (flags.touch || (cfg.touch && cfg.touch.mode === 'on')) setTouch(true, true);
   if (flags.touch && window.api.touchHandled) window.api.touchHandled();
+  // backup for the push above: ask the main process every couple of seconds whether a Moonlight/Sunshine launch is waiting
+  if (window.api.launchFlags) {
+    const pollTouch = async () => { try { const f = await window.api.launchFlags(); if (f && f.touch) { setTouch(true, true); if (window.api.touchHandled) await window.api.touchHandled(); } } catch {} };
+    setInterval(pollTouch, 2000);
+    window.addEventListener('focus', pollTouch);
+  }
   if (lib.updated) $('#scanStatus').textContent = 'Last scan ' + new Date(lib.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   render();
   if (cfg.setupDone && Date.now() - (lib.updated || 0) > 6 * 3.6e6) rescan();
