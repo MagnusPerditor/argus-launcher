@@ -39,7 +39,7 @@ contextBridge.exposeInMainWorld('api', {
   touchHandled: () => call('touch:handled'),
   copyText: t => call('clipboard:write', t),
   onTouchEnter: cb => ipcRenderer.on('touch:enter', () => cb()),
-  setZoom: f => { try { webFrame.setZoomFactor(Math.min(2, Math.max(0.75, +f || 1))); } catch {} },
+  setZoom: f => { try { webFrame.setZoomFactor(Math.min(3, Math.max(0.75, +f || 1))); } catch {} },
   updateInfo: () => call('update:info'),
   updateCheck: () => call('update:check'),
   updateDownload: () => call('update:download'),

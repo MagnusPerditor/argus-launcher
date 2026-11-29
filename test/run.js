@@ -278,7 +278,7 @@ outer.close()`, path.join(root, 'nested', 'N64 pack.zip').replace(/^/, '') ].map
     t('touch player fullscreen + touch query', () => { assert.strictEqual(wins[0].o.fullscreen, true); assert.strictEqual(wins[0].q.touch, '1'); });
     t('normal player unchanged', () => { assert.strictEqual(wins[1].o.fullscreen, false); assert.strictEqual(wins[1].q.touch, ''); });
   }
-  t('touch config defaults', () => assert.deepStrictEqual(store.getConfig().touch, { mode: 'auto', scale: 1.5 }));
+  t('touch config defaults', () => assert.deepStrictEqual(store.getConfig().touch, { mode: 'auto', scale: 'auto' }));
   console.log(`${pass} checks passed${process.exitCode ? ' (with failures)' : ''}`);
   fs.writeFileSync(path.join(__dirname, 'fixture-library.json'), JSON.stringify(lib, null, 1));
   fs.writeFileSync(path.join(__dirname, 'fixture-config.json'), JSON.stringify(store.getConfig(), null, 1));

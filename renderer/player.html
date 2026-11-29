@@ -8,6 +8,7 @@
   /* touch controls (touch mode / Moonlight): tap to show, big targets, auto-hide while playing */
   #tc{position:absolute;inset:0;display:none;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent 28%,transparent 62%,rgba(0,0,0,.8));transition:opacity .25s;user-select:none;-webkit-user-select:none}
   body.touch #tc{display:flex}
+  body.touch,body.touch *{cursor:none!important}
   body.touch.hide #tc{opacity:0}
   #tc .top{display:flex;align-items:center;gap:16px;padding:22px 26px}
   #tc .top b{font-size:22px;font-weight:600;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

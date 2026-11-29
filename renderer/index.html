@@ -281,6 +281,8 @@ body.couch #view{padding-bottom:150px}
 .toast.bad{border-left-color:var(--bad)}.toast.ok{border-left-color:var(--ok)}
 /* ---------- touch mode (tablets, phones over Sunshine/Moonlight) ---------- */
 body.touch{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+/* no mouse pointer in touch mode: over Moonlight it's just a stray arrow left wherever the last tap was */
+body.touch,body.touch *{cursor:none!important}
 body.touch input,body.touch .inp{user-select:text}
 body.touch ::-webkit-scrollbar{width:0;height:0}
 body.touch #app{grid-template-columns:96px 1fr}
@@ -1242,7 +1244,7 @@ function wireToggles(root, d, after) {
 }
 
 function setupGeneral(body, d) {
-  d.touch = { mode: 'auto', scale: 1.5, ...(d.touch || {}) };
+  d.touch = { mode: 'auto', scale: 'auto', ...(d.touch || {}) };
   const key = (k, label, help) => `<div class="field"><label>${label}</label><div><div class="inline"><input class="inp" type="password" data-k="keys.${k}" value="${esc(d.keys[k])}" placeholder="Paste key">
     <button class="btn small" data-test="${k}">Test</button><span class="keyok" id="ko-${k}"></span></div><div class="note" style="margin-top:5px">${help}</div></div></div>`;
   const pm = d.player.mode;
@@ -1274,9 +1276,9 @@ function setupGeneral(body, d) {
   </div>
   <div class="card2"><h3>Touch mode &amp; streaming to a phone or tablet</h3><div class="sub">Big buttons, swipe to scroll, press and hold instead of right-click, an on-screen keyboard and tappable video controls. Made for using Argus through <b>Sunshine + Moonlight</b> on a phone or tablet, or on a touchscreen PC.</div>
     <div class="field"><label>Turn on</label><div class="inline" style="flex-wrap:wrap">${[['auto', 'Automatically on first touch'], ['on', 'Always'], ['off', 'Only when I ask']].map(([k, l]) => `<button class="chip ${d.touch.mode === k ? 'on' : ''}" data-tmode="${k}">${l}</button>`).join('')}</div></div>
-    <div class="field"><label>Touch mode size</label><div class="inline">${[1.25, 1.5, 1.75, 2].map(z => `<button class="chip ${d.touch.scale === z ? 'on' : ''}" data-tzoom="${z}">${Math.round(z * 100)}%</button>`).join('')}</div></div>
+    <div class="field"><label>Touch mode size</label><div class="inline">${['auto', 1.25, 1.5, 1.75, 2].map(z => `<button class="chip ${d.touch.scale === z ? 'on' : ''}" data-tzoom="${z}">${z === 'auto' ? `Auto (${Math.round(autoTouchScale() * 100)}%)` : Math.round(z * 100) + '%'}</button>`).join('')}</div></div>
     <div class="field" style="align-items:start"><label>Sunshine command</label><div><div class="inline"><input class="inp" readonly id="sunCmd" value="${esc(sunshineCmd())}"><button class="btn small" id="sunCopy">Copy</button></div>
-      <div class="note" style="margin-top:6px">In Sunshine's web page (<b>https://localhost:47990</b>) → <b>Applications</b> → <b>Add New</b>: name it “Argus Launcher” and paste this as the <b>Command</b>. Argus then appears in Moonlight and opens straight into touch mode, even if it's already running.<br>In Moonlight, use direct touch rather than trackpad mode, so a tap lands where your finger is. On a phone, 150–175% is usually the right size.</div></div></div>
+      <div class="note" style="margin-top:6px">In Sunshine's web page (<b>https://localhost:47990</b>) → <b>Applications</b> → <b>Add New</b>: name it “Argus Launcher” and paste this as the <b>Command</b>. Argus then appears in Moonlight and opens straight into touch mode, even if it's already running.<br>In Moonlight, use direct touch rather than trackpad mode, so a tap lands where your finger is. <b>Auto</b> sizes the layout to the screen being streamed (about 200% on a 1440p PC, 150% on 1080p).</div></div></div>
     <div class="note">Gestures: swipe to scroll · press and hold a game collection to change its picture · swipe right on a details page to close it. Videos open full-screen with big tap controls in the built-in player; mpv gets a ✕ close button.</div>
     <div class="actions" style="margin:12px 0 0"><button class="btn small" id="touchNow">${nav.touch ? 'Leave touch mode' : 'Try touch mode now'}</button></div>
   </div>
@@ -1288,7 +1290,7 @@ function setupGeneral(body, d) {
   body.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { d.player.mode = b.dataset.pm; setupGeneral(body, d); });
   body.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => { d.couch.scale = +b.dataset.zoom; setupGeneral(body, d); });
   body.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { d.touch.mode = b.dataset.tmode; setupGeneral(body, d); });
-  body.querySelectorAll('[data-tzoom]').forEach(b => b.onclick = () => { d.touch.scale = +b.dataset.tzoom; if (nav.touch) { cfg.touch = { ...cfg.touch, scale: d.touch.scale }; applyScreen(); } setupGeneral(body, d); });
+  body.querySelectorAll('[data-tzoom]').forEach(b => b.onclick = () => { d.touch.scale = b.dataset.tzoom === 'auto' ? 'auto' : +b.dataset.tzoom; if (nav.touch) { cfg.touch = { ...cfg.touch, scale: d.touch.scale }; applyScreen(); } setupGeneral(body, d); });
   $('#sunCopy').onclick = async () => { await (window.api.copyText ? window.api.copyText(sunshineCmd()) : Promise.reject()).then(() => toast('Copied, paste it into Sunshine', 'ok'), () => toast('Select the text and copy it', 'bad')); };
   $('#touchNow').onclick = () => { cfg.touch = { ...cfg.touch, ...d.touch }; setTouch(!nav.touch); setupGeneral(body, d); };
   wireUpdates();
@@ -1766,8 +1768,16 @@ openDetail = async function (cat, id) { nav.lastFocus = document.activeElement; 
 // while touch mode is on.
 const touchCapable = () => (navigator.maxTouchPoints || 0) > 0;
 const sunshineCmd = () => `"${ui.exePath || 'C:\\Program Files\\ArgusLauncher\\ArgusLauncher.exe'}" --touch`;
+// Auto size: lay touch mode out as if the screen were about 1280×720, whatever the PC's resolution or Windows scaling
+// (screen.* is in Windows-scaled pixels, so a 1440p screen at 100% gives 200%, at 150% gives 133%, 1080p gives 150%).
+function autoTouchScale() {
+  const w = screen.width || 1920, h = screen.height || 1080;
+  return Math.round(Math.min(3, Math.max(1, Math.min(w / 1280, h / 720))) * 20) / 20;
+}
+function touchScale() { const s = cfg.touch && cfg.touch.scale; return typeof s === 'number' ? s : autoTouchScale(); }
+window.addEventListener('resize', () => { if (nav.touch && cfg && !(cfg.touch && typeof cfg.touch.scale === 'number')) { clearTimeout(ui.rzT); ui.rzT = setTimeout(applyScreen, 250); } });
 function applyScreen() {
-  const z = nav.touch ? ((cfg.touch && cfg.touch.scale) || 1.5) : nav.couch ? ((cfg.couch && cfg.couch.scale) || 1.25) : 1;
+  const z = nav.touch ? touchScale() : nav.couch ? ((cfg.couch && cfg.couch.scale) || 1.25) : 1;
   window.api.setZoom(z);
   window.api.setFullScreen(!!(nav.touch || nav.couch));
 }
