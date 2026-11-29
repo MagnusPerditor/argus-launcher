@@ -83,13 +83,13 @@ Input is ignored while another window (a game, VLC) has focus. Arrow keys + Ente
 
 A touch-first, Big-Picture-style layout for using Argus on a phone or tablet through [Sunshine](https://github.com/LizardByte/Sunshine) + Moonlight, or on a touchscreen PC.
 
-- Icon sidebar, big buttons, swipe to scroll rows and pages, tap feedback instead of hover effects
+- Big sidebar rail (Home + categories) with a **More** menu for Library Setup, Rescan, updates and Exit touch; big buttons, swipe to scroll rows and pages, tap feedback instead of hover effects
 - **Press and hold** replaces right-click (game collection pictures)
 - **Swipe right** on a details page to close it
 - Tapping any text field opens a big on-screen keyboard
 - Videos open full screen. The built-in player gets big tap controls (✕ close, ±10 s, play/pause, seek bar), and mpv gets its window buttons, so there's a ✕ to close it
 
-**Turning it on:** Library Setup → General → *Touch mode*. Choose *Automatically on first touch* (the default), *Always*, or *Only when I ask*, and a size: Auto (fits the streamed screen, e.g. 200% at 1440p) or 125–200%. The sidebar's **Touch mode / Exit touch** button switches it by hand.
+**Turning it on:** Library Setup → General → *Touch mode*. Choose *Automatically on first touch* (the default), *Always*, or *Only when I ask*, and a size: Auto (fits the streamed screen, e.g. 200% at 1440p) or 125–200%. The sidebar's **Touch mode** button (or More → Exit touch mode, or F9) switches it by hand.
 
 **Sunshine setup:** in Sunshine's web UI (`https://localhost:47990`) → Applications → Add New, add this as a **Detached Command** and leave **Command** empty:
 

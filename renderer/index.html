@@ -285,18 +285,24 @@ body.touch{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color
 body.touch,body.touch *{cursor:none!important}
 body.touch input,body.touch .inp{user-select:text}
 body.touch ::-webkit-scrollbar{width:0;height:0}
-body.touch #app{grid-template-columns:96px 1fr}
-body.touch #side{padding:10px 8px;overflow-y:auto}
-body.touch .brand{justify-content:center;padding:0 0 10px;font-size:0;gap:0}
-body.touch .brand .logo{width:36px;height:36px}
-body.touch .nav{gap:2px}
-body.touch .side-sep{margin:8px 6px}
-body.touch .nav button{flex-direction:column;gap:3px;padding:7px 4px;font-size:10.5px;text-align:center;justify-content:center;line-height:1.15;border-radius:14px}
-body.touch .nav button svg{width:23px;height:23px}
+/* touch sidebar: one big rail of destinations; Setup / Rescan / Exit live in the More menu */
+body.touch #app{grid-template-columns:132px 1fr}
+body.touch #side{padding:10px 10px;overflow-y:auto;overscroll-behavior:contain}
+body.touch .brand,body.touch .side-sep,body.touch #scanStatus,body.touch #updBtn{display:none!important}
+body.touch .nav{gap:4px}
+body.touch .nav button{flex-direction:column;gap:5px;min-height:70px;padding:9px 4px;font-size:14px;font-weight:600;text-align:center;justify-content:center;line-height:1.1;border-radius:16px}
+body.touch .nav button svg{width:32px;height:32px;stroke-width:1.8}
 body.touch .nav button .n{display:none}
-body.touch .nav button.on::before{left:-8px}
-body.touch #scanStatus{display:none}
-body.touch #updBtn{margin:8px 0 0;white-space:normal;font-size:11px;justify-content:center}
+body.touch .nav button.on{background:#1b2131}
+body.touch .nav button.on::before{left:-10px;top:14px;bottom:14px;width:4px}
+body.touch .side-foot{padding-top:8px}
+body.touch .nav button .dot{position:absolute;top:10px;right:24px;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+#more{position:fixed;z-index:70;left:150px;bottom:14px;display:none;flex-direction:column;gap:6px;min-width:330px;padding:10px;background:#1b2030;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px -16px #000}
+#more.on{display:flex}
+#more button{display:flex;align-items:center;gap:16px;min-height:66px;padding:0 20px;border:0;border-radius:12px;background:none;font-size:18px;font-weight:600;text-align:left}
+#more button svg{width:28px;height:28px;flex:none;color:var(--dim)}
+#more button:active,#more button:focus{background:#262c3b;outline:none}
+#more button.upd svg{color:var(--ok)}
 body.touch #top{padding:12px 20px}
 body.touch #search{padding:12px 20px;max-width:none}
 body.touch #search input{font-size:16px}
@@ -397,6 +403,7 @@ body.touch .toast{font-size:15px;padding:14px 18px}
 </div>
 <div id="toasts"></div>
 <div id="tmenu"></div>
+<div id="more"></div>
 <div id="hints"><span><b class="a">A</b>Select</span><span><b class="b">B</b>Back</span><span><b class="x">X</b>Play</span><span><b class="y">Y</b>Search</span><span><b>LB</b><b>RB</b>Category</span><span><b>LT</b><b>RT</b>Scroll</span><span><b>☰</b>Exit couch mode</span></div>
 <div id="osk"><div class="pad"><div class="val" id="oskVal"></div><div class="rows" id="oskRows"></div><div class="note pad-note" style="margin-top:12px;text-align:center">A type · X delete · Y space · B done</div><div class="note touch-note" style="margin-top:12px;text-align:center">Tap Done (or outside the keyboard) when you're finished</div></div></div>
 
@@ -413,6 +420,7 @@ const CATS = [
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const ICON = {
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 10V8.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4.3 15.5a1.6 1.6 0 0 1 2.4-2.1L9 15.5"/>',
   home: '<path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/>',
   setup: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -560,13 +568,38 @@ function renderNav() {
   const btn = (id, label, icon, cc, n) => `<button data-v="${id}" class="${ui.view === id ? 'on' : ''}" style="--cc:var(--c-${cc})">${svg(icon)}<span>${label}</span>${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
   $('#nav').innerHTML = btn('home', 'Home', ICON.home, 'home') +
     CATS.filter(c => cfg.categories[c.id].enabled).map(c => btn(c.id, c.label, c.icon, c.id, itemsOf(c.id).length || null)).join('');
-  $('#nav2').innerHTML = btn('setup', nav.touch ? 'Setup' : 'Library Setup', ICON.setup, 'setup') +
-    `<button data-act="scan" style="--cc:var(--accent)">${svg(ICON.scan)}<span>${ui.scanning ? 'Scanning…' : nav.touch ? 'Rescan' : 'Rescan library'}</span></button>` +
-    `<button data-act="touch" style="--cc:var(--accent)" title="Touch mode (F9)">${svg(ICON.touch)}<span>${nav.touch ? 'Exit touch' : 'Touch mode'}</span></button>`;
+  if (nav.touch) {
+    const updReady = updState && updState.state === 'ready';
+    $('#nav2').innerHTML = `<button data-act="more" class="${ui.view === 'setup' ? 'on' : ''}" style="--cc:var(--c-setup)">${svg(ICON.more)}<span>More</span>${updReady ? '<i class="dot"></i>' : ''}</button>`;
+    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+    document.querySelector('[data-act=more]').onclick = e => { e.stopPropagation(); toggleMore(); };
+    return;
+  }
+  $('#nav2').innerHTML = btn('setup', 'Library Setup', ICON.setup, 'setup') +
+    `<button data-act="scan" style="--cc:var(--accent)">${svg(ICON.scan)}<span>${ui.scanning ? 'Scanning…' : 'Rescan library'}</span></button>` +
+    `<button data-act="touch" style="--cc:var(--accent)" title="Touch mode (F9)">${svg(ICON.touch)}<span>Touch mode</span></button>`;
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
   document.querySelector('[data-act=scan]').onclick = () => rescan();
   const tb = document.querySelector('[data-act=touch]'); if (tb) tb.onclick = () => setTouch(!nav.touch);
 }
+// touch mode's More menu (Setup, Rescan, update, Exit touch)
+let moreOpenedAt = 0;
+function toggleMore(force) {
+  const m = $('#more'), on = force !== undefined ? force : !m.classList.contains('on');
+  if (!on) { m.classList.remove('on'); return; }
+  const u = updState;
+  m.innerHTML = `<button data-m="setup">${svg(ICON.setup)}Library Setup</button>
+    <button data-m="scan">${svg(ICON.scan)}${ui.scanning ? 'Scanning…' : 'Rescan library'}</button>
+    ${u && u.state === 'ready' ? `<button data-m="upd" class="upd">${svg(ICON.scan)}Restart to update (${esc(u.version)})</button>` : ''}
+    <button data-m="exit">${svg(ICON.touch)}Exit touch mode</button>`;
+  m.classList.add('on'); moreOpenedAt = performance.now();
+  m.querySelectorAll('button').forEach(b => b.onclick = () => {
+    m.classList.remove('on');
+    ({ setup: () => go('setup'), scan: () => rescan(), upd: () => window.api.updateInstall(), exit: () => setTouch(false) })[b.dataset.m]();
+  });
+  if (nav.mode) focusEl(m.querySelector('button'));
+}
+document.addEventListener('pointerdown', e => { if ($('#more').classList.contains('on') && !e.target.closest('#more,[data-act=more]') && performance.now() - moreOpenedAt > 200) $('#more').classList.remove('on'); }, true);
 function go(v) { if (v !== ui.view || v === 'games') { ui.gamesView = null; ui.gLimit = 0; } ui.view = v; ui.q = ''; $('#q').value = ''; closeDetail(); render(); $('#view').scrollTop = 0; }
 
 /* ============================== views ============================== */
@@ -1524,6 +1557,7 @@ function updText(u) {
 function paintUpdates() {
   const u = updState;
   const b = $('#updBtn');
+  if (nav.touch && cfg) renderNav();
   if (b) { if (u && u.state === 'ready') { b.style.display = ''; b.textContent = `↻ Restart to update (${u.version})`; b.onclick = () => window.api.updateInstall(); } else b.style.display = 'none'; }
   if ($('#updLine')) {
     $('#updLine').textContent = updText(u);
@@ -1583,6 +1617,7 @@ const shown = e => { const r = e.getBoundingClientRect(); return r.width > 0 && 
 function navRoot() {
   if (nav.osk) return $('#osk');
   if ($('#tmenu').classList.contains('on')) return $('#tmenu');
+  if ($('#more').classList.contains('on')) return $('#more');
   if ($('#detail').classList.contains('on')) return $('#detail');
   return document.body;
 }
@@ -1637,6 +1672,7 @@ function navActivate() {
 }
 function navBack() {
   if (nav.osk) return closeOsk();
+  if ($('#more').classList.contains('on')) { toggleMore(false); return focusEl(document.querySelector('[data-act=more]')); }
   if ($('#tmenu').classList.contains('on')) { $('#tmenu').classList.remove('on'); return focusEl(document.querySelector('.tile')); }
   if ($('#detail').classList.contains('on')) {
     closeDetail();
@@ -1786,6 +1822,7 @@ function setTouch(on, quiet) {
   if (nav.touch === on) return;
   nav.touch = on;
   document.body.classList.toggle('touch', on);
+  if (!on) toggleMore(false);
   if (on && !nav.couch) exitNavMode();
   applyScreen();
   renderNav();
@@ -1874,6 +1911,7 @@ document.addEventListener('contextmenu', e => { if (nav.touch && !e.target.close
 /* ============================== boot ============================== */
 document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#q').focus(); }
+  if (e.key === 'Escape' && $('#more').classList.contains('on')) { toggleMore(false); return; }
   if (e.key === 'Escape') { if ($('#detail').classList.contains('on')) closeDetail(); else if (ui.q) { ui.q = ''; $('#q').value = ''; render(); } }
   if (e.key === ' ' && $('#ab').classList.contains('on') && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); }
 });
