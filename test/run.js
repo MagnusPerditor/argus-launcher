@@ -267,6 +267,18 @@ outer.close()`, path.join(root, 'nested', 'N64 pack.zip').replace(/^/, '') ].map
     assert.ok(lib.games.find(g => g.title === 'Celeste'));
     assert.ok(lib.games.find(g => g.title === 'Shortcut Game' && g.launch.type === 'open'));
   });
+  // touch mode: built-in player opens full screen with tap controls; default stays windowed
+  {
+    const { Launcher } = require('../lib/launcher');
+    const wins = [];
+    class FakeWin { constructor(o) { this.o = o; wins.push(this); } loadFile(f, q) { this.q = q.query; } }
+    const L2 = new Launcher({ app: { getPath: () => os.tmpdir() }, BrowserWindow: FakeWin, shell: {}, rendererDir: __dirname, getConfig: () => ({ player: { mode: 'builtin' } }) });
+    await L2.playVideo({ target: 'https://x/a.mp4', title: 'A', remote: true, track: { key: 'k', resume: 0 }, touch: true });
+    await L2.playVideo({ target: 'https://x/b.mp4', title: 'B', remote: true, track: { key: 'k2', resume: 0 } });
+    t('touch player fullscreen + touch query', () => { assert.strictEqual(wins[0].o.fullscreen, true); assert.strictEqual(wins[0].q.touch, '1'); });
+    t('normal player unchanged', () => { assert.strictEqual(wins[1].o.fullscreen, false); assert.strictEqual(wins[1].q.touch, ''); });
+  }
+  t('touch config defaults', () => assert.deepStrictEqual(store.getConfig().touch, { mode: 'auto', scale: 1.5 }));
   console.log(`${pass} checks passed${process.exitCode ? ' (with failures)' : ''}`);
   fs.writeFileSync(path.join(__dirname, 'fixture-library.json'), JSON.stringify(lib, null, 1));
   fs.writeFileSync(path.join(__dirname, 'fixture-config.json'), JSON.stringify(store.getConfig(), null, 1));

@@ -279,6 +279,80 @@ body.couch #view{padding-bottom:150px}
 #toasts{position:fixed;right:22px;bottom:100px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .toast{background:#1f2533;border:1px solid var(--line);border-left:3px solid var(--accent);padding:11px 16px;border-radius:10px;font-size:13.5px;max-width:420px;box-shadow:0 14px 30px -14px #000;animation:tin .2s ease}
 .toast.bad{border-left-color:var(--bad)}.toast.ok{border-left-color:var(--ok)}
+/* ---------- touch mode (tablets, phones over Sunshine/Moonlight) ---------- */
+body.touch{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body.touch input,body.touch .inp{user-select:text}
+body.touch ::-webkit-scrollbar{width:0;height:0}
+body.touch #app{grid-template-columns:96px 1fr}
+body.touch #side{padding:10px 8px;overflow-y:auto}
+body.touch .brand{justify-content:center;padding:0 0 10px;font-size:0;gap:0}
+body.touch .brand .logo{width:36px;height:36px}
+body.touch .nav{gap:2px}
+body.touch .side-sep{margin:8px 6px}
+body.touch .nav button{flex-direction:column;gap:3px;padding:7px 4px;font-size:10.5px;text-align:center;justify-content:center;line-height:1.15;border-radius:14px}
+body.touch .nav button svg{width:23px;height:23px}
+body.touch .nav button .n{display:none}
+body.touch .nav button.on::before{left:-8px}
+body.touch #scanStatus{display:none}
+body.touch #updBtn{margin:8px 0 0;white-space:normal;font-size:11px;justify-content:center}
+body.touch #top{padding:12px 20px}
+body.touch #search{padding:12px 20px;max-width:none}
+body.touch #search input{font-size:16px}
+body.touch #search kbd{display:none}
+body.touch #view{padding:4px 20px 120px;overscroll-behavior:contain}
+body.touch .btn{min-height:48px;padding:12px 20px;font-size:15px;border-radius:12px}
+body.touch .btn.small{min-height:42px;padding:9px 15px;font-size:14px}
+body.touch .chip{padding:10px 17px;font-size:14px}
+body.touch select.sel{padding:10px 12px;font-size:14px}
+body.touch .svc{padding:12px 18px 12px 12px}
+body.touch .row{scroll-snap-type:x proximity;overscroll-behavior-x:contain;gap:18px}
+body.touch .row .card{scroll-snap-align:start}
+body.touch .card:hover .art,body.touch .tile:hover{transform:none}
+body.touch .card:hover .art{box-shadow:0 10px 30px -18px #000}
+body.touch .tile:hover{box-shadow:0 14px 34px -20px #000}
+body.touch .card:active .art,body.touch .tile:active{transform:scale(.97);transition-duration:.08s}
+body.touch .btn:active,body.touch .chip:active,body.touch .nav button:active{filter:brightness(1.25)}
+body.touch .tile:hover .tart{transform:scale(1.1) translateY(-4%)}
+body.touch .tile.retro:hover .tart{transform:scale(1.32) translateY(-7%)}
+body.touch .card .t{font-size:14.5px}
+body.touch .crumb .back{width:54px;height:54px;font-size:24px}
+body.touch #detail .sheet{inset:0;border-radius:0;border:0;touch-action:pan-y;overscroll-behavior:contain}
+body.touch #detail .x{position:fixed;width:58px;height:58px;font-size:22px;right:18px;top:18px}
+body.touch #detail .bd{height:280px}
+body.touch .dwrap{grid-template-columns:190px 1fr;gap:28px;padding:0 28px 40px;margin-top:-170px}
+body.touch .dtitle{font-size:32px;margin-top:70px}
+body.touch .frow{padding:12px 14px;font-size:14px}
+body.touch .ep{grid-template-columns:180px 1fr auto;padding:12px}
+body.touch .ep .eb .btn{min-height:44px}
+body.touch .tabs button{padding:14px 18px;font-size:15px}
+body.touch .tog{padding:12px 0}
+body.touch .tog .sw{width:52px;height:30px}
+body.touch .tog .sw::after{width:22px;height:22px;left:4px;top:4px}
+body.touch .tog input:checked + .sw::after{transform:translateX(22px)}
+body.touch .svct{padding:13px 12px}
+body.touch .inp{padding:12px 14px;font-size:15px}
+body.touch .folder button{font-size:24px;padding:0 6px}
+body.touch #tmenu{min-width:260px;padding:8px}
+body.touch #tmenu button{padding:16px 16px;font-size:16px}
+body.touch #ab{padding:12px 18px 12px 12px;gap:18px}
+body.touch #ab img{width:64px;height:64px}
+body.touch #ab .ctl{gap:10px}
+body.touch #ab .ctl button{width:50px;height:50px}
+body.touch #ab .ctl button.pp{width:60px;height:60px}
+body.touch #ab .ctl svg{width:24px;height:24px}
+body.touch #ab input[type=range]{height:36px}
+body.touch #ab select{padding:10px;font-size:14px}
+body.touch #ab #abClose{width:50px}
+body.touch #osk{padding-bottom:24px}
+body.touch #osk .k{width:66px;height:62px;font-size:21px}
+body.touch #osk .k.w{width:170px;font-size:16px}
+body.touch #osk .k:active{background:var(--accent);color:#0b0d12}
+body.touch #osk .k:focus{background:var(--panel);color:inherit}
+body.touch #osk .pad-note{display:none}
+#osk .touch-note{display:none}
+body.touch #osk .touch-note{display:block}
+body.touch #toasts{bottom:120px}
+body.touch .toast{font-size:15px;padding:14px 18px}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </head>
@@ -322,7 +396,7 @@ body.couch #view{padding-bottom:150px}
 <div id="toasts"></div>
 <div id="tmenu"></div>
 <div id="hints"><span><b class="a">A</b>Select</span><span><b class="b">B</b>Back</span><span><b class="x">X</b>Play</span><span><b class="y">Y</b>Search</span><span><b>LB</b><b>RB</b>Category</span><span><b>LT</b><b>RT</b>Scroll</span><span><b>☰</b>Exit couch mode</span></div>
-<div id="osk"><div class="pad"><div class="val" id="oskVal"></div><div class="rows" id="oskRows"></div><div class="note" style="margin-top:12px;text-align:center">A type · X delete · Y space · B done</div></div></div>
+<div id="osk"><div class="pad"><div class="val" id="oskVal"></div><div class="rows" id="oskRows"></div><div class="note pad-note" style="margin-top:12px;text-align:center">A type · X delete · Y space · B done</div><div class="note touch-note" style="margin-top:12px;text-align:center">Tap Done (or outside the keyboard) when you're finished</div></div></div>
 
 <script>
 /* ============================== constants ============================== */
@@ -337,6 +411,7 @@ const CATS = [
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const ICON = {
+  touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 10V8.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4.3 15.5a1.6 1.6 0 0 1 2.4-2.1L9 15.5"/>',
   home: '<path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/>',
   setup: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   scan: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
@@ -483,10 +558,12 @@ function renderNav() {
   const btn = (id, label, icon, cc, n) => `<button data-v="${id}" class="${ui.view === id ? 'on' : ''}" style="--cc:var(--c-${cc})">${svg(icon)}<span>${label}</span>${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
   $('#nav').innerHTML = btn('home', 'Home', ICON.home, 'home') +
     CATS.filter(c => cfg.categories[c.id].enabled).map(c => btn(c.id, c.label, c.icon, c.id, itemsOf(c.id).length || null)).join('');
-  $('#nav2').innerHTML = btn('setup', 'Library Setup', ICON.setup, 'setup') +
-    `<button data-act="scan" style="--cc:var(--accent)">${svg(ICON.scan)}<span>${ui.scanning ? 'Scanning…' : 'Rescan library'}</span></button>`;
+  $('#nav2').innerHTML = btn('setup', nav.touch ? 'Setup' : 'Library Setup', ICON.setup, 'setup') +
+    `<button data-act="scan" style="--cc:var(--accent)">${svg(ICON.scan)}<span>${ui.scanning ? 'Scanning…' : nav.touch ? 'Rescan' : 'Rescan library'}</span></button>` +
+    (nav.touch || touchCapable() ? `<button data-act="touch" style="--cc:var(--accent)">${svg(ICON.touch)}<span>${nav.touch ? 'Exit touch' : 'Touch mode'}</span></button>` : '');
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
   document.querySelector('[data-act=scan]').onclick = () => rescan();
+  const tb = document.querySelector('[data-act=touch]'); if (tb) tb.onclick = () => setTouch(!nav.touch);
 }
 function go(v) { if (v !== ui.view || v === 'games') { ui.gamesView = null; ui.gLimit = 0; } ui.view = v; ui.q = ''; $('#q').value = ''; closeDetail(); render(); $('#view').scrollTop = 0; }
 
@@ -664,7 +741,7 @@ function tileMenu(key, x, y) {
     ${hasOverride || isNone ? `<button data-tm="reset">${hasBundled ? 'Use default image' : 'Remove image'}</button>` : ''}
     ${!isNone && (hasOverride || hasBundled) ? '<button data-tm="none">Use collage</button>' : ''}`;
   m.style.left = Math.min(x, innerWidth - 220) + 'px'; m.style.top = Math.min(y, innerHeight - 140) + 'px';
-  m.classList.add('on');
+  m.classList.add('on'); tmenuOpenedAt = performance.now();
   m.querySelectorAll('button').forEach(b => b.onclick = async () => {
     m.classList.remove('on');
     if (b.dataset.tm === 'pick') tileArt = await window.api.tilesPick(key);
@@ -674,7 +751,8 @@ function tileMenu(key, x, y) {
   });
   if (nav.mode) focusEl(m.querySelector('button'));
 }
-document.addEventListener('mousedown', e => { if (!e.target.closest('#tmenu')) $('#tmenu').classList.remove('on'); });
+let tmenuOpenedAt = 0;
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#tmenu') && performance.now() - tmenuOpenedAt > 450) $('#tmenu').classList.remove('on'); });
 function mosaicFor(items, n = 8) {
   const withArt = items.filter(g => g.poster && !g.posterIsLogo);
   // stable "random" pick so tiles don't reshuffle on every render
@@ -684,7 +762,7 @@ function mosaicFor(items, n = 8) {
 function tileHtml(c) {
   const mos = mosaicFor(c.items);
   const artUrl = tileArtFor(c.key);
-  return `<div class="tile ${artUrl ? 'hasart' : ''} ${c.group === 'retro' ? 'retro' : ''}" tabindex="0" role="button" aria-label="${esc(c.name)}" title="${esc(c.name)} · right-click to change image" data-col="${esc(c.key)}" style="--tc:${esc(c.color)}">
+  return `<div class="tile ${artUrl ? 'hasart' : ''} ${c.group === 'retro' ? 'retro' : ''}" tabindex="0" role="button" aria-label="${esc(c.name)}" title="${esc(c.name)} · ${nav.touch ? 'press and hold' : 'right-click'} to change image" data-col="${esc(c.key)}" style="--tc:${esc(c.color)}">
     ${artUrl ? `<img class="tart" src="${esc(artUrl)}" alt="">` : ''}
     ${!artUrl && mos.length ? `<div class="mosaic">${mos.map(g => `<img loading="lazy" src="${esc(g.poster)}" ${g.posterFallback ? `data-fb="${esc(g.posterFallback)}"` : ''} alt="">`).join('')}</div>` : ''}
     <span class="glyph">${svg(GLYPH[c.glyph] || GLYPH.pad, 150)}</span>
@@ -821,7 +899,7 @@ async function openDetail(cat, id) {
 
 async function doPlay(req, it) {
   if (req.launch && req.launch.type === 'romzip') toast('Unpacking ROM from the archive…');
-  const r = await window.api.play(req);
+  const r = await window.api.play(nav.touch ? { ...req, touch: true } : req);
   if (r && r.ok === false) toast(r.error || 'Could not open', 'bad');
   else {
     if (r && r.note) toast(r.note);
@@ -1164,6 +1242,7 @@ function wireToggles(root, d, after) {
 }
 
 function setupGeneral(body, d) {
+  d.touch = { mode: 'auto', scale: 1.5, ...(d.touch || {}) };
   const key = (k, label, help) => `<div class="field"><label>${label}</label><div><div class="inline"><input class="inp" type="password" data-k="keys.${k}" value="${esc(d.keys[k])}" placeholder="Paste key">
     <button class="btn small" data-test="${k}">Test</button><span class="keyok" id="ko-${k}"></span></div><div class="note" style="margin-top:5px">${help}</div></div></div>`;
   const pm = d.player.mode;
@@ -1193,6 +1272,14 @@ function setupGeneral(body, d) {
     <div class="note">Controls: D-pad / left stick move · A select · B back · X play · Y search · LB/RB switch category · LT/RT scroll · View/Back opens Library Setup.</div>
     <div class="actions" style="margin:12px 0 0"><button class="btn small" id="couchNow">Enter couch mode now</button></div>
   </div>
+  <div class="card2"><h3>Touch mode &amp; streaming to a phone or tablet</h3><div class="sub">Big buttons, swipe to scroll, press and hold instead of right-click, an on-screen keyboard and tappable video controls. Made for using Argus through <b>Sunshine + Moonlight</b> on a phone or tablet, or on a touchscreen PC.</div>
+    <div class="field"><label>Turn on</label><div class="inline" style="flex-wrap:wrap">${[['auto', 'Automatically on first touch'], ['on', 'Always'], ['off', 'Only when I ask']].map(([k, l]) => `<button class="chip ${d.touch.mode === k ? 'on' : ''}" data-tmode="${k}">${l}</button>`).join('')}</div></div>
+    <div class="field"><label>Touch mode size</label><div class="inline">${[1.25, 1.5, 1.75, 2].map(z => `<button class="chip ${d.touch.scale === z ? 'on' : ''}" data-tzoom="${z}">${Math.round(z * 100)}%</button>`).join('')}</div></div>
+    <div class="field" style="align-items:start"><label>Sunshine command</label><div><div class="inline"><input class="inp" readonly id="sunCmd" value="${esc(sunshineCmd())}"><button class="btn small" id="sunCopy">Copy</button></div>
+      <div class="note" style="margin-top:6px">In Sunshine's web page (<b>https://localhost:47990</b>) → <b>Applications</b> → <b>Add New</b>: name it “Argus Launcher” and paste this as the <b>Command</b>. Argus then appears in Moonlight and opens straight into touch mode, even if it's already running.<br>In Moonlight, use direct touch rather than trackpad mode, so a tap lands where your finger is. On a phone, 150–175% is usually the right size.</div></div></div>
+    <div class="note">Gestures: swipe to scroll · press and hold a game collection to change its picture · swipe right on a details page to close it. Videos open full-screen with big tap controls in the built-in player; mpv gets a ✕ close button.</div>
+    <div class="actions" style="margin:12px 0 0"><button class="btn small" id="touchNow">${nav.touch ? 'Leave touch mode' : 'Try touch mode now'}</button></div>
+  </div>
   <div class="card2"><h3>Region</h3><div class="sub">Used for “where to stream” availability and the Game Pass catalog.</div>
     <div class="field"><label>Country</label><select class="sel" data-k="region">${REGIONS.map(r => `<option ${d.region === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
   </div>`;
@@ -1200,6 +1287,10 @@ function setupGeneral(body, d) {
   body.querySelectorAll('select[data-k]').forEach(s => s.onchange = () => setPath(d, s.dataset.k, s.value));
   body.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { d.player.mode = b.dataset.pm; setupGeneral(body, d); });
   body.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => { d.couch.scale = +b.dataset.zoom; setupGeneral(body, d); });
+  body.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { d.touch.mode = b.dataset.tmode; setupGeneral(body, d); });
+  body.querySelectorAll('[data-tzoom]').forEach(b => b.onclick = () => { d.touch.scale = +b.dataset.tzoom; if (nav.touch) { cfg.touch = { ...cfg.touch, scale: d.touch.scale }; applyScreen(); } setupGeneral(body, d); });
+  $('#sunCopy').onclick = async () => { await (window.api.copyText ? window.api.copyText(sunshineCmd()) : Promise.reject()).then(() => toast('Copied, paste it into Sunshine', 'ok'), () => toast('Select the text and copy it', 'bad')); };
+  $('#touchNow').onclick = () => { cfg.touch = { ...cfg.touch, ...d.touch }; setTouch(!nav.touch); setupGeneral(body, d); };
   wireUpdates();
   $('#couchNow').onclick = () => { cfg.couch = { ...cfg.couch, ...d.couch }; setCouch(true); };
   body.querySelectorAll('[data-browse]').forEach(b => b.onclick = async () => { const f = await window.api.pickFile([{ name: 'Programs', extensions: ['exe'] }]); if (f) { setPath(d, b.dataset.browse, f); setupGeneral(body, d); } });
@@ -1584,8 +1675,7 @@ function exitNavMode() { if (nav.mode) { nav.mode = false; document.body.classLi
 async function setCouch(on) {
   nav.couch = on;
   document.body.classList.toggle('couch', on);
-  window.api.setZoom(on ? ((cfg.couch && cfg.couch.scale) || 1.25) : 1);
-  window.api.setFullScreen(on);
+  applyScreen();
   if (on) { enterNavMode(); setTimeout(() => focusEl(defaultFocus()), 150); }
 }
 // --- on-screen keyboard (for search with a controller) ---
@@ -1601,13 +1691,15 @@ function openOsk(input) {
     if (b.dataset.ch) v += b.dataset.ch; else if (b.dataset.op === 'space') v += ' '; else if (b.dataset.op === 'bksp') v = v.slice(0, -1); else if (b.dataset.op === 'clear') v = ''; else return closeOsk();
     input.value = v; $('#oskVal').textContent = v; input.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  enterNavMode();
-  focusEl($('#oskRows button[data-ch="a"]'));
+  if (!nav.touch || nav.couch) { enterNavMode(); focusEl($('#oskRows button[data-ch="a"]')); }
+  else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
-function closeOsk() {
+function closeOsk(keepFocus) {
   const input = nav.osk; nav.osk = null; $('#osk').classList.remove('on');
-  setTimeout(() => focusEl($('#view .card') || input), 250);
+  if (keepFocus) return input && input.focus();
+  if (nav.mode) setTimeout(() => focusEl($('#view .card') || input), 250);
 }
+$('#osk').addEventListener('click', e => { if (e.target.id === 'osk') closeOsk(); });
 // --- gamepad polling ---
 const BTN = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, view: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
 const REPEAT = new Set(['up', 'down', 'left', 'right', 'lt', 'rt']);
@@ -1651,7 +1743,7 @@ window.addEventListener('gamepadconnected', e => {
 });
 // keyboard: arrows navigate, F10 toggles couch mode
 document.addEventListener('keydown', e => {
-  if (nav.osk && !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(e.key)) { closeOsk(); return; }
+  if (nav.osk && !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(e.key)) { closeOsk(e.key.length === 1 || e.key === 'Backspace'); return; }
   if (e.key === 'F10') { e.preventDefault(); return setCouch(!nav.couch); }
   const t = document.activeElement, typing = t && (t.tagName === 'INPUT' && t.type !== 'checkbox' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
   const dirs = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -1666,6 +1758,107 @@ const _render = render;
 render = function () { _render(); if (nav.mode && !nav.osk) { const a = document.activeElement; if (!a || a === document.body || !document.contains(a) || !shown(a)) focusEl(defaultFocus()); } };
 const _openDetail = openDetail;
 openDetail = async function (cat, id) { nav.lastFocus = document.activeElement; await _openDetail(cat, id); if (nav.mode) setTimeout(() => focusEl(defaultFocus()), 20); };
+
+/* ============================== touch mode ============================== */
+// Phones/tablets over Sunshine + Moonlight (or a touchscreen PC). Sunshine forwards real touches when the client
+// supports it; older setups send taps as mouse clicks, so drag-to-scroll and press-and-hold also work with a mouse
+// while touch mode is on.
+const touchCapable = () => (navigator.maxTouchPoints || 0) > 0;
+const sunshineCmd = () => `"${ui.exePath || 'C:\\Program Files\\ArgusLauncher\\ArgusLauncher.exe'}" --touch`;
+function applyScreen() {
+  const z = nav.touch ? ((cfg.touch && cfg.touch.scale) || 1.5) : nav.couch ? ((cfg.couch && cfg.couch.scale) || 1.25) : 1;
+  window.api.setZoom(z);
+  window.api.setFullScreen(!!(nav.touch || nav.couch));
+}
+function setTouch(on, quiet) {
+  on = !!on;
+  if (nav.touch === on) return;
+  nav.touch = on;
+  document.body.classList.toggle('touch', on);
+  if (on && !nav.couch) exitNavMode();
+  applyScreen();
+  renderNav();
+  if (!ui.q && ui.view === 'games' && !ui.gamesView) render(); // tile hint text
+  if (on && !quiet) toast('Touch mode on. Tap “Exit touch” in the sidebar to leave.', 'ok');
+}
+const tg = { swallowUntil: 0, lp: null, drag: null };
+const scrollable = (el, axis) => {
+  const cs = getComputedStyle(el), ov = axis === 'x' ? cs.overflowX : cs.overflowY;
+  return /(auto|scroll)/.test(ov) && (axis === 'x' ? el.scrollWidth > el.clientWidth + 2 : el.scrollHeight > el.clientHeight + 2);
+};
+function scrollerFor(el, axis) {
+  for (let e = el; e && e !== document.body; e = e.parentElement) if (scrollable(e, axis)) return e;
+  return null;
+}
+const isTextInput = e => e && e.tagName === 'INPUT' && !['checkbox', 'range', 'hidden', 'radio'].includes(e.type) && !e.readOnly;
+document.addEventListener('pointerdown', e => {
+  // auto mode: the first real touch flips the layout; swallow that tap so it doesn't land on whatever moved under it
+  if (e.pointerType === 'touch' && !nav.touch && cfg && ((cfg.touch && cfg.touch.mode) || 'auto') === 'auto') {
+    setTouch(true); tg.swallowUntil = performance.now() + 700; return;
+  }
+  if (!nav.touch) return;
+  // text fields open the on-screen keyboard (Moonlight has no reliable way to raise Windows' own)
+  const inp = e.target.closest('#search') ? $('#q') : e.target;
+  if (isTextInput(inp) && !nav.osk) { e.preventDefault(); openOsk(inp); return; }
+  // press and hold = right-click (game collection tiles)
+  const tile = e.target.closest('[data-col]');
+  if (tile && e.button === 0) tg.lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { tg.lp = null; tg.swallowUntil = performance.now() + 600; tileMenu(tile.dataset.col, e.clientX, e.clientY); }, 550) };
+  if (e.button === 0 && !e.target.closest('input[type=range], select, #osk, #tmenu'))
+    tg.drag = { id: e.pointerId, mouse: e.pointerType !== 'touch', x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, axis: null, el: null, target: e.target };
+}, true);
+const cancelLp = () => { if (tg.lp) { clearTimeout(tg.lp.t); tg.lp = null; } };
+document.addEventListener('pointermove', e => {
+  const d = tg.drag;
+  if (tg.lp && Math.hypot(e.clientX - tg.lp.x, e.clientY - tg.lp.y) > 10) cancelLp();
+  if (!d || e.pointerId !== d.id) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!d.axis) {
+    if (Math.hypot(dx, dy) < 10) return;
+    d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    d.el = scrollerFor(d.target, d.axis);
+    if (d.mouse && d.el) d.el.style.scrollSnapType = 'none'; // snapping would fight a hand-driven scroll
+    cancelLp();
+  }
+  // real touches scroll natively; mouse-style taps (older Moonlight/Sunshine) need us to drag the scroller
+  if (d.mouse && d.el) {
+    const now = performance.now(), mx = e.clientX - d.lx, my = e.clientY - d.ly, dt = Math.max(1, now - d.lt);
+    if (d.axis === 'x') d.el.scrollLeft -= mx; else d.el.scrollTop -= my;
+    d.vx = 0.8 * (mx / dt) + 0.2 * d.vx; d.vy = 0.8 * (my / dt) + 0.2 * d.vy;
+    d.lx = e.clientX; d.ly = e.clientY; d.lt = now;
+    e.preventDefault();
+  }
+}, true);
+function fling(el, axis, v) {
+  let last = performance.now();
+  const step = now => {
+    const dt = now - last; last = now;
+    if (axis === 'x') el.scrollLeft -= v * dt; else el.scrollTop -= v * dt;
+    v *= Math.pow(0.994, dt);
+    if (Math.abs(v) > 0.03) requestAnimationFrame(step); else el.style.scrollSnapType = '';
+  };
+  requestAnimationFrame(step);
+}
+function endDrag(e, cancelled) {
+  cancelLp();
+  const d = tg.drag; if (!d || e.pointerId !== d.id) return;
+  tg.drag = null;
+  if (!d.axis) return; // a plain tap: let the click through
+  tg.swallowUntil = performance.now() + 350; // it was a drag, not a tap
+  if (d.mouse && d.el) {
+    if (!cancelled && performance.now() - d.lt < 80) fling(d.el, d.axis, d.axis === 'x' ? d.vx : d.vy);
+    else d.el.style.scrollSnapType = '';
+  }
+  // swipe right on a details page closes it
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!cancelled && d.axis === 'x' && !scrollerFor(d.target, 'x') && dx > 120 && Math.abs(dy) < 90 && $('#detail').classList.contains('on')) closeDetail();
+}
+document.addEventListener('pointerup', e => endDrag(e, false), true);
+document.addEventListener('pointercancel', e => endDrag(e, true), true);
+document.addEventListener('click', e => { if (performance.now() < tg.swallowUntil) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+document.addEventListener('dragstart', e => { if (nav.touch) e.preventDefault(); });
+// a tapped field focuses after pointerup; keep Windows' own touch keyboard from popping up over ours
+document.addEventListener('focusin', e => { if (nav.touch && nav.osk && e.target === nav.osk) e.target.blur(); }, true);
+document.addEventListener('contextmenu', e => { if (nav.touch && !e.target.closest('[data-col]')) e.preventDefault(); });
 
 /* ============================== boot ============================== */
 document.addEventListener('keydown', e => {
@@ -1683,6 +1876,10 @@ async function boot() {
   if (window.api.updateInfo) window.api.updateInfo().then(u => { updState = u; paintUpdates(); }).catch(() => {});
   if (window.api.tilesBundled) { try { BUNDLED_TILES = { ...BUNDLED_TILES, ...(await window.api.tilesBundled()) }; } catch {} }
   if (cfg.setupDone && cfg.couch && cfg.couch.startInCouch) setCouch(true);
+  const flags = window.api.launchFlags ? await window.api.launchFlags().catch(() => ({})) : {};
+  ui.exePath = flags.exe || '';
+  if (flags.touch || (cfg.touch && cfg.touch.mode === 'on')) setTouch(true, true);
+  if (window.api.onTouchEnter) window.api.onTouchEnter(() => setTouch(true, true));
   if (lib.updated) $('#scanStatus').textContent = 'Last scan ' + new Date(lib.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   render();
   if (cfg.setupDone && Date.now() - (lib.updated || 0) > 6 * 3.6e6) rescan();

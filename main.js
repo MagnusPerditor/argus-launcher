@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -58,7 +58,16 @@ app.on('child-process-gone', (_e, d) => onChildGone('child-process-gone', d));
 app.on('render-process-gone', (_e, _wc, d) => onChildGone('render-process-gone', d));
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+// --touch / --big-picture: open straight into touch mode (for a Sunshine app entry). A second launch with the flag
+// (Moonlight starting the app while Argus is already open) switches the running window over instead.
+const TOUCH_FLAGS = ['--touch', '--big-picture'];
+const wantsTouch = argv => argv.some(a => TOUCH_FLAGS.includes(String(a).toLowerCase()));
+app.on('second-instance', (_e, argv) => {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.focus();
+  if (wantsTouch(argv || [])) win.webContents.send('touch:enter');
+});
 
 const { Store } = require('./lib/store');
 const { Library } = require('./lib/library');
@@ -142,6 +151,8 @@ app.whenReady().then(() => {
     return library.rescan();
   });
   handle('play', req => launcher.play(req));
+  handle('clipboard:write', text => { clipboard.writeText(String(text || '')); return true; });
+  handle('app:flags', () => ({ touch: wantsTouch(process.argv), exe: process.execPath }));
   handle('window:fullscreen', on => { if (win && !win.isDestroyed()) win.setFullScreen(!!on); return win ? win.isFullScreen() : false; });
   handle('log', (...a) => { log('ui:', ...a); return true; });
   handle('open:external', url => { if (/^(https?:\/\/|steam:|com\.epicgames\.launcher:|msxbox:|ms-windows-store:|uplay:|goggalaxy:)/i.test(url)) shell.openExternal(url); return true; });

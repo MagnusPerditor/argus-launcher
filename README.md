@@ -79,6 +79,28 @@ Pick up a controller (Xbox, PlayStation, or most others Windows sees) and Argus 
 
 Input is ignored while another window (a game, VLC) has focus. Arrow keys + Enter + Esc navigate the same way on a keyboard.
 
+## Touch mode (phone or tablet over Sunshine + Moonlight)
+
+A touch-first, Big-Picture-style layout for using Argus on a phone or tablet through [Sunshine](https://github.com/LizardByte/Sunshine) + Moonlight, or on a touchscreen PC.
+
+- Icon sidebar, big buttons, swipe to scroll rows and pages, tap feedback instead of hover effects
+- **Press and hold** replaces right-click (game collection pictures)
+- **Swipe right** on a details page to close it
+- Tapping any text field opens a big on-screen keyboard
+- Videos open full screen. The built-in player gets big tap controls (✕ close, ±10 s, play/pause, seek bar), and mpv gets its window buttons, so there's a ✕ to close it
+
+**Turning it on:** Library Setup → General → *Touch mode*. Choose *Automatically on first touch* (the default), *Always*, or *Only when I ask*, and a size of 125–200%. The sidebar's **Touch mode / Exit touch** button switches it by hand.
+
+**Sunshine setup:** in Sunshine's web UI (`https://localhost:47990`) → Applications → Add New, set the command to
+
+```
+"C:\Program Files\ArgusLauncher\ArgusLauncher.exe" --touch
+```
+
+(Library Setup shows the exact path for your install with a Copy button.) Starting it from Moonlight opens Argus in touch mode, or switches the copy that's already running. `--big-picture` works too. In Moonlight, use direct touch rather than trackpad mode. If your Sunshine/Moonlight versions send taps as mouse clicks instead of real touches, touch mode still works: dragging scrolls, and press and hold works the same way.
+
+Games launched from touch mode run as usual and stream through Moonlight like any other app.
+
 ## Naming tips
 
 - Movies: `Heat (1995)\Heat.1995.1080p.mkv` or `The.Matrix.1999.mkv`
