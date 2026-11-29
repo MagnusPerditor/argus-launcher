@@ -58,7 +58,7 @@ with sync_playwright() as p:
     # games: press and hold a tile opens the picture menu, and the tile doesn't open
     pg.click('[data-v=games]'); pg.wait_for_timeout(500); pg.screenshot(path=str(out / 't6-games.png'))
     t = pg.query_selector('[data-col]'); tb = t.bounding_box()
-    pg.mouse.move(tb['x'] + 60, tb['y'] + 60); pg.mouse.down(); pg.wait_for_timeout(750); pg.mouse.up(); pg.wait_for_timeout(200)
+    pg.mouse.move(tb['x'] + 60, tb['y'] + 60); pg.mouse.down(); pg.wait_for_timeout(750); pg.mouse.up(); pg.wait_for_timeout(400)
     check('press and hold opens tile menu', pg.evaluate("document.querySelector('#tmenu').classList.contains('on')"))
     check('hold did not enter the collection', pg.evaluate("!document.querySelector('#gBack')"))
     pg.screenshot(path=str(out / 't7-tilemenu.png'))

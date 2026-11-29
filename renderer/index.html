@@ -560,7 +560,7 @@ function renderNav() {
     CATS.filter(c => cfg.categories[c.id].enabled).map(c => btn(c.id, c.label, c.icon, c.id, itemsOf(c.id).length || null)).join('');
   $('#nav2').innerHTML = btn('setup', nav.touch ? 'Setup' : 'Library Setup', ICON.setup, 'setup') +
     `<button data-act="scan" style="--cc:var(--accent)">${svg(ICON.scan)}<span>${ui.scanning ? 'Scanning…' : nav.touch ? 'Rescan' : 'Rescan library'}</span></button>` +
-    (nav.touch || touchCapable() ? `<button data-act="touch" style="--cc:var(--accent)">${svg(ICON.touch)}<span>${nav.touch ? 'Exit touch' : 'Touch mode'}</span></button>` : '');
+    `<button data-act="touch" style="--cc:var(--accent)" title="Touch mode (F9)">${svg(ICON.touch)}<span>${nav.touch ? 'Exit touch' : 'Touch mode'}</span></button>`;
   document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
   document.querySelector('[data-act=scan]').onclick = () => rescan();
   const tb = document.querySelector('[data-act=touch]'); if (tb) tb.onclick = () => setTouch(!nav.touch);
@@ -752,7 +752,7 @@ function tileMenu(key, x, y) {
   if (nav.mode) focusEl(m.querySelector('button'));
 }
 let tmenuOpenedAt = 0;
-document.addEventListener('pointerdown', e => { if (!e.target.closest('#tmenu') && performance.now() - tmenuOpenedAt > 450) $('#tmenu').classList.remove('on'); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#tmenu') && performance.now() - tmenuOpenedAt > 250) $('#tmenu').classList.remove('on'); });
 function mosaicFor(items, n = 8) {
   const withArt = items.filter(g => g.poster && !g.posterIsLogo);
   // stable "random" pick so tiles don't reshuffle on every render
@@ -1745,6 +1745,7 @@ window.addEventListener('gamepadconnected', e => {
 document.addEventListener('keydown', e => {
   if (nav.osk && !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(e.key)) { closeOsk(e.key.length === 1 || e.key === 'Backspace'); return; }
   if (e.key === 'F10') { e.preventDefault(); return setCouch(!nav.couch); }
+  if (e.key === 'F9') { e.preventDefault(); return setTouch(!nav.touch); }
   const t = document.activeElement, typing = t && (t.tagName === 'INPUT' && t.type !== 'checkbox' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
   const dirs = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
   if (dirs[e.key] && (!typing || nav.osk)) { e.preventDefault(); return navMove(dirs[e.key]); }
@@ -1871,6 +1872,7 @@ $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() =>
 $('#detail').addEventListener('click', e => { if (e.target.id === 'detail') closeDetail(); });
 
 async function boot() {
+  if (window.api.onTouchEnter) window.api.onTouchEnter(() => { if (cfg) { setTouch(true, true); if (window.api.touchHandled) window.api.touchHandled(); } }); // before cfg loads, launchFlags covers it
   [cfg, lib, ust, catalog, emuSys, tileArt] = await Promise.all([window.api.getConfig(), window.api.getLibrary(), window.api.getState(), window.api.catalog(), window.api.emuSystems ? window.api.emuSystems() : [], window.api.tilesList ? window.api.tilesList() : {}]);
   if (!cfg.setupDone) { ui.view = 'setup'; ui.setupTab = 'general'; }
   if (window.api.updateInfo) window.api.updateInfo().then(u => { updState = u; paintUpdates(); }).catch(() => {});
@@ -1879,7 +1881,7 @@ async function boot() {
   const flags = window.api.launchFlags ? await window.api.launchFlags().catch(() => ({})) : {};
   ui.exePath = flags.exe || '';
   if (flags.touch || (cfg.touch && cfg.touch.mode === 'on')) setTouch(true, true);
-  if (window.api.onTouchEnter) window.api.onTouchEnter(() => setTouch(true, true));
+  if (flags.touch && window.api.touchHandled) window.api.touchHandled();
   if (lib.updated) $('#scanStatus').textContent = 'Last scan ' + new Date(lib.updated).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   render();
   if (cfg.setupDone && Date.now() - (lib.updated || 0) > 6 * 3.6e6) rescan();

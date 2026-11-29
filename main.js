@@ -57,16 +57,24 @@ function onChildGone(kind, d) {
 app.on('child-process-gone', (_e, d) => onChildGone('child-process-gone', d));
 app.on('render-process-gone', (_e, _wc, d) => onChildGone('render-process-gone', d));
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
 // --touch / --big-picture: open straight into touch mode (for a Sunshine app entry). A second launch with the flag
 // (Moonlight starting the app while Argus is already open) switches the running window over instead.
+// Sunshine also sets SUNSHINE_* environment variables for anything it launches, so that counts as a touch launch too.
 const TOUCH_FLAGS = ['--touch', '--big-picture'];
-const wantsTouch = argv => argv.some(a => TOUCH_FLAGS.includes(String(a).toLowerCase()));
-app.on('second-instance', (_e, argv) => {
-  if (!win) return;
+const wantsTouch = argv => (argv || []).some(a => TOUCH_FLAGS.includes(String(a).toLowerCase().replace(/^"|"$/g, '')));
+const fromSunshine = () => Object.keys(process.env).some(k => /^SUNSHINE_(APP_ID|APP_NAME|CLIENT_WIDTH)$/i.test(k));
+let touchRequested = wantsTouch(process.argv) || fromSunshine();
+log(`argv ${JSON.stringify(process.argv.slice(1))}${fromSunshine() ? ' (launched by Sunshine)' : ''}`);
+const gotLock = app.requestSingleInstanceLock({ touch: touchRequested });
+if (!gotLock) { log('another copy is running; handing over' + (touchRequested ? ' (touch)' : '')); app.quit(); }
+app.on('second-instance', (_e, argv, _cwd, data) => {
+  const touch = wantsTouch(argv) || !!(data && data.touch);
+  log(`second launch argv=${JSON.stringify((argv || []).slice(1))} data=${JSON.stringify(data || null)} -> touch=${touch}`);
+  if (touch) touchRequested = true;
+  if (!win || win.isDestroyed()) return;
   if (win.isMinimized()) win.restore();
-  win.focus();
-  if (wantsTouch(argv || [])) win.webContents.send('touch:enter');
+  win.show(); win.focus();
+  if (touch) win.webContents.send('touch:enter');
 });
 
 const { Store } = require('./lib/store');
@@ -101,6 +109,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (!gotLock) return; // the running copy takes over; don't flash a second window
   log('ready');
   store = new Store(app.getPath('userData'));
   library = new Library(store, p => send('scan:progress', p));
@@ -152,7 +161,8 @@ app.whenReady().then(() => {
   });
   handle('play', req => launcher.play(req));
   handle('clipboard:write', text => { clipboard.writeText(String(text || '')); return true; });
-  handle('app:flags', () => ({ touch: wantsTouch(process.argv), exe: process.execPath }));
+  handle('app:flags', () => ({ touch: touchRequested, exe: process.execPath }));
+  handle('touch:handled', () => { touchRequested = false; return true; });
   handle('window:fullscreen', on => { if (win && !win.isDestroyed()) win.setFullScreen(!!on); return win ? win.isFullScreen() : false; });
   handle('log', (...a) => { log('ui:', ...a); return true; });
   handle('open:external', url => { if (/^(https?:\/\/|steam:|com\.epicgames\.launcher:|msxbox:|ms-windows-store:|uplay:|goggalaxy:)/i.test(url)) shell.openExternal(url); return true; });

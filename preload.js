@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('api', {
   testKey: (kind, key) => call('keys:test', kind, key),
   setFullScreen: on => call('window:fullscreen', !!on),
   launchFlags: () => call('app:flags'),
+  touchHandled: () => call('touch:handled'),
   copyText: t => call('clipboard:write', t),
   onTouchEnter: cb => ipcRenderer.on('touch:enter', () => cb()),
   setZoom: f => { try { webFrame.setZoomFactor(Math.min(2, Math.max(0.75, +f || 1))); } catch {} },

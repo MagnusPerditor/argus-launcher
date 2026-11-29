@@ -91,13 +91,13 @@ A touch-first, Big-Picture-style layout for using Argus on a phone or tablet thr
 
 **Turning it on:** Library Setup → General → *Touch mode*. Choose *Automatically on first touch* (the default), *Always*, or *Only when I ask*, and a size of 125–200%. The sidebar's **Touch mode / Exit touch** button switches it by hand.
 
-**Sunshine setup:** in Sunshine's web UI (`https://localhost:47990`) → Applications → Add New, set the command to
+**Sunshine setup:** in Sunshine's web UI (`https://localhost:47990`) → Applications → Add New, add this as a **Detached Command** and leave **Command** empty:
 
 ```
 "C:\Program Files\ArgusLauncher\ArgusLauncher.exe" --touch
 ```
 
-(Library Setup shows the exact path for your install with a Copy button.) Starting it from Moonlight opens Argus in touch mode, or switches the copy that's already running. `--big-picture` works too. In Moonlight, use direct touch rather than trackpad mode. If your Sunshine/Moonlight versions send taps as mouse clicks instead of real touches, touch mode still works: dragging scrolls, and press and hold works the same way.
+(Library Setup shows the exact path for your install with a Copy button.) Starting it from Moonlight opens Argus in touch mode, or switches the copy that's already running. `--big-picture` works too, and Argus also recognises Sunshine's `SUNSHINE_*` environment variables. Use a detached command because a second copy of Argus hands over to the running one and exits, and Sunshine ends the stream when its main Command exits. **F9** toggles touch mode at the PC. In Moonlight, use direct touch rather than trackpad mode. If your Sunshine/Moonlight versions send taps as mouse clicks instead of real touches, touch mode still works: dragging scrolls, and press and hold works the same way.
 
 Games launched from touch mode run as usual and stream through Moonlight like any other app.
 
