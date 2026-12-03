@@ -79,6 +79,16 @@ Pick up a controller (Xbox, PlayStation, or most others Windows sees) and Argus 
 
 Input is ignored while another window (a game, VLC) has focus. Arrow keys + Enter + Esc navigate the same way on a keyboard.
 
+## Startup (arcade cabinets and other dedicated machines)
+
+Library Setup → General → **Startup**:
+
+- **Start Argus Launcher when Windows starts** adds Argus to your Windows sign-in apps (it launches with `--startup`).
+- **Open full screen when started with Windows**.
+- **Intro video**: any .mp4/.webm on your PC. When Argus starts with Windows it plays full screen on black, then the launcher appears full screen as it ends. Any key, click, tap or controller button skips it, and a missing or broken file simply skips to the launcher. **Play now** previews it.
+
+For a console-like boot, also turn on automatic sign-in in Windows (for example with Microsoft's Sysinternals **Autologon**), so the machine goes power → Windows → intro → launcher with no password screen.
+
 ## Touch mode (phone or tablet over Sunshine + Moonlight)
 
 A touch-first, Big-Picture-style layout for using Argus on a phone or tablet through [Sunshine](https://github.com/LizardByte/Sunshine) + Moonlight, or on a touchscreen PC.

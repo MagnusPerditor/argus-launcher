@@ -1278,6 +1278,7 @@ function wireToggles(root, d, after) {
 
 function setupGeneral(body, d) {
   d.touch = { mode: 'auto', scale: 'auto', ...(d.touch || {}) };
+  d.startup = { withWindows: false, intro: '', fullscreen: true, ...(d.startup || {}) };
   const key = (k, label, help) => `<div class="field"><label>${label}</label><div><div class="inline"><input class="inp" type="password" data-k="keys.${k}" value="${esc(d.keys[k])}" placeholder="Paste key">
     <button class="btn small" data-test="${k}">Test</button><span class="keyok" id="ko-${k}"></span></div><div class="note" style="margin-top:5px">${help}</div></div></div>`;
   const pm = d.player.mode;
@@ -1307,6 +1308,13 @@ function setupGeneral(body, d) {
     <div class="note">Controls: D-pad / left stick move · A select · B back · X play · Y search · LB/RB switch category · LT/RT scroll · View/Back opens Library Setup.</div>
     <div class="actions" style="margin:12px 0 0"><button class="btn small" id="couchNow">Enter couch mode now</button></div>
   </div>
+  <div class="card2"><h3>Startup</h3><div class="sub">For a dedicated machine such as an arcade cabinet: Windows signs in, Argus starts by itself, plays your intro video full screen and opens the launcher.</div>
+    <label class="tog" tabindex="0"><input type="checkbox" id="stWin" ${d.startup.withWindows ? 'checked' : ''}><span class="sw"></span><span>Start Argus Launcher when Windows starts<small>Takes effect right away. Pair it with automatic sign-in in Windows for a console-like start.</small></span></label>
+    ${tog('startup.fullscreen', 'Open full screen when started with Windows', d.startup.fullscreen !== false)}
+    <div class="field" style="align-items:start"><label>Intro video</label><div><div class="inline"><input class="inp" data-k="startup.intro" id="stIntro" value="${esc(d.startup.intro)}" placeholder="Optional: an .mp4/.webm to play at startup"><button class="btn small" id="stPick">Browse</button><button class="btn small" id="stPlay">Play now</button></div>
+      <div class="note" style="margin-top:5px">Plays only when Argus starts with Windows. Any key, click, tap or controller button skips it. The video stays on this PC.</div></div></div>
+    <div class="note">Couch mode at startup is the “Start Argus Launcher in couch mode” option above.</div>
+  </div>
   <div class="card2"><h3>Touch mode &amp; streaming to a phone or tablet</h3><div class="sub">Big buttons, swipe to scroll, press and hold instead of right-click, an on-screen keyboard and tappable video controls. Made for using Argus through <b>Sunshine + Moonlight</b> on a phone or tablet, or on a touchscreen PC.</div>
     <div class="field"><label>Turn on</label><div class="inline" style="flex-wrap:wrap">${[['auto', 'Automatically on first touch'], ['on', 'Always'], ['off', 'Only when I ask']].map(([k, l]) => `<button class="chip ${d.touch.mode === k ? 'on' : ''}" data-tmode="${k}">${l}</button>`).join('')}</div></div>
     <div class="field"><label>Touch mode size</label><div class="inline">${['auto', 1.25, 1.5, 1.75, 2].map(z => `<button class="chip ${d.touch.scale === z ? 'on' : ''}" data-tzoom="${z}">${z === 'auto' ? `Auto (${Math.round(autoTouchScale() * 100)}%)` : Math.round(z * 100) + '%'}</button>`).join('')}</div></div>
@@ -1325,6 +1333,16 @@ function setupGeneral(body, d) {
   body.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { d.touch.mode = b.dataset.tmode; setupGeneral(body, d); });
   body.querySelectorAll('[data-tzoom]').forEach(b => b.onclick = () => { d.touch.scale = b.dataset.tzoom === 'auto' ? 'auto' : +b.dataset.tzoom; if (nav.touch) { cfg.touch = { ...cfg.touch, scale: d.touch.scale }; applyScreen(); } setupGeneral(body, d); });
   $('#sunCopy').onclick = async () => { await (window.api.copyText ? window.api.copyText(sunshineCmd()) : Promise.reject()).then(() => toast('Copied, paste it into Sunshine', 'ok'), () => toast('Select the text and copy it', 'bad')); };
+  if (window.api.startupGet) window.api.startupGet().then(r => { if (r && $('#stWin')) { $('#stWin').checked = !!r.withWindows; d.startup.withWindows = !!r.withWindows; } }).catch(() => {});
+  $('#stWin').onchange = async e => {
+    const on = e.target.checked;
+    const r = window.api.startupSet ? await window.api.startupSet(on).catch(() => null) : null;
+    d.startup.withWindows = r == null ? on : !!r; e.target.checked = d.startup.withWindows;
+    cfg.startup = { ...(cfg.startup || {}), withWindows: d.startup.withWindows };
+    toast(d.startup.withWindows ? 'Argus will start with Windows' : 'Argus won’t start with Windows', 'ok');
+  };
+  $('#stPick').onclick = async () => { const f = await window.api.pickFile([{ name: 'Videos', extensions: ['mp4', 'webm', 'mkv', 'mov', 'm4v'] }]); if (f) { d.startup.intro = f; $('#stIntro').value = f; } };
+  $('#stPlay').onclick = async () => { const f = $('#stIntro').value.trim(); if (!f) return toast('Choose an intro video first', 'bad'); const ok = await window.api.introPlay(f); if (!ok) toast('Can’t find that video file', 'bad'); };
   $('#touchNow').onclick = () => { cfg.touch = { ...cfg.touch, ...d.touch }; setTouch(!nav.touch); setupGeneral(body, d); };
   wireUpdates();
   $('#couchNow').onclick = () => { cfg.couch = { ...cfg.couch, ...d.couch }; setCouch(true); };

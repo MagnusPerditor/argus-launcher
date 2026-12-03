@@ -93,9 +93,42 @@ let win, store, library, launcher;
 
 function send(ch, data) { if (win && !win.isDestroyed()) win.webContents.send(ch, data); }
 
+// ---- startup: launched by Windows at sign-in (--startup) -> optional intro video -> full-screen launcher ----
+const isStartupLaunch = process.argv.some(a => String(a).toLowerCase() === '--startup');
+let introWin = null, introFinished = false;
+function revealMain(fullscreen) {
+  if (!win || win.isDestroyed()) return;
+  if (fullscreen) win.setFullScreen(true);
+  win.setAlwaysOnTop(true); win.show(); win.focus(); win.moveTop();
+  setTimeout(() => { if (win && !win.isDestroyed()) win.setAlwaysOnTop(false); }, 800);
+}
+function finishIntro(reason) {
+  if (introFinished) return; introFinished = true;
+  log('intro finished: ' + reason);
+  const cfg = store ? store.getConfig() : {};
+  if (isStartupLaunch || (win && !win.isVisible())) revealMain(!cfg.startup || cfg.startup.fullscreen !== false);
+  const w = introWin; introWin = null;
+  setTimeout(() => { if (w && !w.isDestroyed()) w.close(); }, 250);   // main window is up before the intro goes away
+}
+function playIntro(file) {
+  introFinished = false;
+  introWin = new BrowserWindow({
+    fullscreen: true, frame: false, show: false, backgroundColor: '#000000', alwaysOnTop: true, skipTaskbar: true,
+    title: 'Argus Launcher', icon: path.join(__dirname, 'assets', 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'intro-preload.js'), contextIsolation: true, autoplayPolicy: 'no-user-gesture-required' },
+  });
+  introWin.once('ready-to-show', () => { introWin.show(); introWin.focus(); });
+  introWin.on('closed', () => { if (!introFinished) finishIntro('closed'); });
+  introWin.loadFile(path.join(__dirname, 'renderer', 'intro.html'), { query: { src: require('url').pathToFileURL(file).href } });
+  setTimeout(() => finishIntro('timeout'), 90 * 1000); // never strand the cabinet on a black screen
+}
 function createWindow() {
   log('creating window');
+  const startCfg = (store && store.getConfig().startup) || {};
+  const introFile = isStartupLaunch && startCfg.intro && fs.existsSync(startCfg.intro) ? startCfg.intro : '';
+  if (isStartupLaunch) log('startup launch' + (introFile ? ', intro ' + introFile : startCfg.intro ? ', intro file missing: ' + startCfg.intro : ''));
   win = new BrowserWindow({
+    show: !isStartupLaunch,
     width: 1500, height: 920, minWidth: 1000, minHeight: 640,
     backgroundColor: '#0b0d12', title: 'Argus Launcher', autoHideMenuBar: true,
     icon: path.join(__dirname, 'assets', 'icon.png'),
@@ -108,6 +141,10 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && input.key === 'F11') win.setFullScreen(!win.isFullScreen()); });
+  if (isStartupLaunch) {
+    if (introFile) playIntro(introFile);
+    else win.once('ready-to-show', () => revealMain(startCfg.fullscreen !== false));
+  }
 }
 
 app.whenReady().then(() => {
@@ -162,6 +199,12 @@ app.whenReady().then(() => {
     return library.rescan();
   });
   handle('play', req => launcher.play(req));
+  // start with Windows (HKCU Run entry, launches with --startup) + intro video
+  const loginArgs = ['--startup'];
+  handle('startup:get', () => ({ withWindows: app.getLoginItemSettings({ path: process.execPath, args: loginArgs }).openAtLogin, launchedAtStartup: isStartupLaunch }));
+  handle('startup:set', on => { app.setLoginItemSettings({ openAtLogin: !!on, path: process.execPath, args: loginArgs }); log('start with Windows: ' + !!on); return app.getLoginItemSettings({ path: process.execPath, args: loginArgs }).openAtLogin; });
+  handle('intro:play', file => { if (!file || !fs.existsSync(file)) return false; playIntro(file); return true; });
+  ipcMain.on('intro:done', () => finishIntro('ended'));
   handle('clipboard:write', text => { clipboard.writeText(String(text || '')); return true; });
   handle('app:flags', () => ({ touch: touchRequested, exe: process.execPath }));
   handle('touch:handled', () => { if (touchRequested) log('window switched to touch mode'); touchRequested = false; return true; });
